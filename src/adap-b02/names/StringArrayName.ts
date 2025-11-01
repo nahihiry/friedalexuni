@@ -1,57 +1,61 @@
-import { DEFAULT_DELIMITER, ESCAPE_CHARACTER } from "../common/Printable";
-import { Name } from "./Name";
+// Name.ts
+// Shared contract so that different name representations are interchangeable.
 
-export class StringArrayName implements Name {
+export interface Name {
+    // @methodtype get-method
+    getParts(): readonly string[];
 
-    protected delimiter: string = DEFAULT_DELIMITER;
-    protected components: string[] = [];
+    // @methodtype get-method
+    getFull(): string;
 
-    constructor(source: string[], delimiter?: string) {
-        throw new Error("needs implementation or deletion");
+    // @methodtype get-method
+    getGiven(): string | undefined;
+
+    // @methodtype get-method
+    getFamily(): string | undefined;
+
+    // ── Immutability helpers (return NEW instances) ──────────────────────────────
+
+    // @methodtype factory-method
+    withParts(parts: readonly string[]): Name;
+
+    // @methodtype factory-method
+    withGiven(given: string): Name;
+
+    // @methodtype factory-method
+    withFamily(family: string): Name;
+
+    // @methodtype predicate
+    equals(other: Name): boolean;
+
+    // @methodtype compare-method
+    compare(other: Name, locale?: string): number;
+}
+
+/**
+ * Small shared utilities for implementations.
+ */
+export namespace NameUtil {
+    // @methodtype helper
+    export function normalizeWhitespace(s: string): string {
+        return s.replace(/\s+/g, " ").trim();
     }
 
-    public asString(delimiter: string = this.delimiter): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype helper
+    export function normalizeParts(parts: readonly string[]): string[] {
+        return parts
+            .map(p => normalizeWhitespace(p))
+            .filter(p => p.length > 0);
     }
 
-    public asDataString(): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype helper
+    export function partsToFull(parts: readonly string[]): string {
+        return normalizeWhitespace(parts.join(" "));
     }
 
-    public getDelimiterCharacter(): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype helper
+    export function splitFullToParts(full: string): string[] {
+        const norm = normalizeWhitespace(full);
+        return norm.length ? norm.split(" ") : [];
     }
-
-    public isEmpty(): boolean {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public getNoComponents(): number {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public getComponent(i: number): string {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public setComponent(i: number, c: string): void {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public insert(i: number, c: string): void {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public append(c: string): void {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public remove(i: number): void {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public concat(other: Name): void {
-        throw new Error("needs implementation or deletion");
-    }
-
 }
