@@ -1,58 +1,77 @@
-import { DEFAULT_DELIMITER, ESCAPE_CHARACTER } from "../common/Printable";
-import { Name } from "./Name";
+// StringName.ts
+import { Name, NameUtil } from "./Name";
 
+/**
+ * Represents a name as a single normalized string (e.g., "Ada Lovelace").
+ * Immutable: all "withX" methods return new instances.
+ */
 export class StringName implements Name {
+    private readonly fullStr: string;
 
-    protected delimiter: string = DEFAULT_DELIMITER;
-    protected name: string = "";
-    protected noComponents: number = 0;
-
-    constructor(source: string, delimiter?: string) {
-        throw new Error("needs implementation or deletion");
+    // @methodtype factory-method
+    constructor(full: string) {
+        this.fullStr = NameUtil.normalizeWhitespace(full);
     }
 
-    public asString(delimiter: string = this.delimiter): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype get-method
+    getParts(): readonly string[] {
+        return Object.freeze(NameUtil.splitFullToParts(this.fullStr));
     }
 
-    public asDataString(): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype get-method
+    getFull(): string {
+        return this.fullStr;
     }
 
-    public getDelimiterCharacter(): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype get-method
+    getGiven(): string | undefined {
+        const parts = NameUtil.splitFullToParts(this.fullStr);
+        return parts[0];
     }
 
-    public isEmpty(): boolean {
-        throw new Error("needs implementation or deletion");
+    // @methodtype get-method
+    getFamily(): string | undefined {
+        const parts = NameUtil.splitFullToParts(this.fullStr);
+        return parts.length ? parts[parts.length - 1] : undefined;
     }
 
-    public getNoComponents(): number {
-        throw new Error("needs implementation or deletion");
+    // @methodtype factory-method
+    withParts(parts: readonly string[]): Name {
+        return new StringName(NameUtil.partsToFull(parts));
     }
 
-    public getComponent(x: number): string {
-        throw new Error("needs implementation or deletion");
+    // @methodtype factory-method
+    withGiven(given: string): Name {
+        const parts = NameUtil.splitFullToParts(this.fullStr);
+        const g = NameUtil.normalizeWhitespace(given);
+        if (parts.length === 0) return new StringName(g);
+
+        parts[0] = g;
+        return new StringName(NameUtil.partsToFull(parts));
     }
 
-    public setComponent(n: number, c: string): void {
-        throw new Error("needs implementation or deletion");
+    // @methodtype factory-method
+    withFamily(family: string): Name {
+        const parts = NameUtil.splitFullToParts(this.fullStr);
+        const f = NameUtil.normalizeWhitespace(family);
+        if (parts.length === 0) return new StringName(f);
+
+        parts[parts.length - 1] = f;
+        return new StringName(NameUtil.partsToFull(parts));
     }
 
-    public insert(n: number, c: string): void {
-        throw new Error("needs implementation or deletion");
+    // @methodtype predicate
+    equals(other: Name): boolean {
+        return this.getFull().localeCompare(other.getFull(), undefined, { sensitivity: "base" }) === 0;
     }
 
-    public append(c: string): void {
-        throw new Error("needs implementation or deletion");
+    // @methodtype compare-method
+    compare(other: Name, locale?: string): number {
+        return this.getFull().localeCompare(other.getFull(), locale ?? undefined, {
+            sensitivity: "base",
+            numeric: true,
+        });
     }
-
-    public remove(n: number): void {
-        throw new Error("needs implementation or deletion");
-    }
-
-    public concat(other: Name): void {
-        throw new Error("needs implementation or deletion");
-    }
-
 }
+
+export default StringName;
